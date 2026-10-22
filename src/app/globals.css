@@ -1,26 +1,284 @@
 @import "tailwindcss";
 
+/* ── Tokens ─────────────────────────────────────────────────────────────
+   Palette is the original avasthanam.com theme. One face (Lexend, the logo
+   face). Five type steps. Square media, round buttons. No gradients except
+   the scrim under text on photographs; no shadows on things at rest. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fdfbf7;
+  --surface: #f4efe6;
+  --surface-2: #e8e2d9;
+  --ink: #1a1715;
+  --muted: #4a4440;
+  --saffron: #d97706;
+  --saffron-ink: #a14f05;
+  --gold: #e0b650;
+  --kumkum: #be332a;
+  --kumkum-deep: #a82921;
+  --leaf: #2f6b2a;
+  --night: #1a1715;
+  --night-2: #2c2523;
+  --on-night: #f4efe6;
+  --on-night-muted: #c9bfb3;
+  /* WhatsApp green dark enough for a white glyph (4.1:1), and a field edge that meets 3:1 on bg and surface. */
+  --whatsapp: #128c7e;
+  --whatsapp-deep: #0e7166;
+  --field: #8a817a;
+
+  --gutter: clamp(16px, 2.6vw, 36px);
+  --section: clamp(48px, 5.5vw, 88px);
+  --header-h: 72px;
+  --offer-h: 0px;
+  --inner: clamp(24px, 5vw, 80px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-saffron: var(--saffron);
+  --color-saffron-ink: var(--saffron-ink);
+  --color-gold: var(--gold);
+  --color-kumkum: var(--kumkum);
+  --color-kumkum-deep: var(--kumkum-deep);
+  --color-leaf: var(--leaf);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-on-night: var(--on-night);
+  --color-on-night-muted: var(--on-night-muted);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-deep: var(--whatsapp-deep);
+  --color-field: var(--field);
+  --font-sans: var(--font-lexend), system-ui, sans-serif;
+  --ease-out: var(--ease-out);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Base ─────────────────────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+h1,
+h2,
+h3 {
+  text-rendering: optimizeLegibility;
+}
+/* The offer bar is in the first screen until dismissed; full-height heroes subtract it. */
+:root:has([data-offer-bar]) {
+  --offer-h: 2.5rem;
+}
+:root.offer-dismissed {
+  --offer-h: 0px;
+}
+:root.offer-dismissed [data-offer-bar] {
+  display: none;
+}
+a,
+button,
+summary,
+label {
+  touch-action: manipulation;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.55;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: rgb(26 23 21 / 0.08);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* Ink ring on light grounds, light ring on dark and red ones: 3:1 or better everywhere. */
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.bg-night :focus-visible,
+.bg-night-2 :focus-visible,
+.bg-kumkum :focus-visible,
+.bg-ink :focus-visible {
+  outline-color: var(--on-night);
+}
+
+img {
+  -webkit-user-drag: none;
+}
+
+/* ── Type steps ───────────────────────────────────────────────────────────
+   Display, h2, sub, h3, body and small, plus four supporting steps (lede,
+   quote, row, stat). Components use these, not arbitrary text-[…] sizes. */
+@utility t-display {
+  font-size: clamp(3rem, 9.2vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+@utility t-h2 {
+  font-size: clamp(2.25rem, 5.4vw, 5.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+/* The heading step for half-width columns, so headings there stay within two lines. */
+@utility t-sub {
+  font-size: clamp(2rem, 3.5vw, 3.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+@utility t-h3 {
+  font-size: clamp(1.375rem, 2.1vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+@utility t-body {
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.55;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+@utility t-small {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  font-weight: 500;
+}
+/* Intro paragraph under a page or section title. */
+@utility t-lede {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  font-weight: 400;
+  text-wrap: pretty;
+}
+/* Pull quotes and testimonials. */
+@utility t-quote {
+  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+/* Titles in link rows and lists (programme line-up, other levels). */
+@utility t-row {
+  font-size: clamp(1.25rem, 2.1vw, 1.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+/* Big numbers in stat rows. */
+@utility t-stat {
+  font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Layout helpers ───────────────────────────────────────────────────── */
+/* Section content never stretches past 1600px on very wide screens. */
+@utility wrap {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+}
+/* Padding for text set beside a photo, the same in every split section. */
+@utility px-inner {
+  padding-inline: var(--inner);
+}
+/* Three paragraph measures. */
+@utility measure-narrow {
+  max-width: 40ch;
+}
+@utility measure {
+  max-width: 60ch;
+}
+@utility measure-prose {
+  max-width: 68ch;
+}
+@utility px-gutter {
+  padding-inline: var(--gutter);
+}
+@utility py-section {
+  padding-block: var(--section);
+}
+@utility pt-section {
+  padding-top: var(--section);
+}
+@utility pb-section {
+  padding-bottom: var(--section);
+}
+
+/* Neutral scrim under text set on photographs, the one allowed gradient. taste-skill-ignore */
+@utility scrim-b {
+  background: linear-gradient(to top, rgb(16 13 11 / 0.72), rgb(16 13 11 / 0) 70%); /* taste-skill-ignore */
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* Entrances are scroll-driven CSS: no script touches React's DOM, and browsers
+   without view timelines simply show everything at rest. Siblings start a step later. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal] {
+      animation: reveal both cubic-bezier(0.22, 1, 0.36, 1);
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    [data-reveal]:nth-child(2) {
+      animation-range: entry 8% entry 78%;
+    }
+    [data-reveal]:nth-child(3) {
+      animation-range: entry 16% entry 86%;
+    }
+    [data-reveal]:nth-child(n + 4) {
+      animation-range: entry 22% entry 92%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

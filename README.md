@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Avasthanam
 
-## Getting Started
+The avasthanam.com site, rebuilt in Next.js 16 (App Router, Cache Components) with Tailwind CSS v4, GSAP, Motion and Lenis.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # every page is prerendered; only /api/contact runs on demand
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env.local` and fill in the SMTP settings to have the contact form send email. Without them, the form hands the visitor's message to WhatsApp instead.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What | Where |
+| --- | --- |
+| All copy and data (programmes, retreats, Siddhas, FAQs, articles, legal) | `src/content/*.ts` |
+| Contact details, navigation, the seasonal offer | `src/content/site.ts` |
+| Silent-retreat batch dates (drives the live date finder) | `batches` in `src/content/retreats.ts` |
+| Design tokens (colours, type steps, spacing) | `src/app/globals.css` |
+| Home page sections | `src/components/home/` |
+| Shared sections and the programme page template | `src/components/sections/`, `src/components/templates/` |
 
-## Learn More
+A new retreat or course is one object in `retreats.ts` or `programs.ts`. It gets its own page at `/<slug>` and a row in the home page line-up. Old `.php` URLs redirect to their new paths (see `next.config.ts`).
 
-To learn more about Next.js, take a look at the following resources:
+## Assets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The images are the original site's, mirrored into `public/assets` by `node scripts/fetch-assets.mjs`, then shrunk for deployment by `node scripts/optimize-images.mjs` (WebP, capped to the size each image is shown at, unused files removed; originals kept in `.cache/assets-original`, which is never deployed). After adding or replacing an image, run the optimiser and then `python scripts/image-manifest.py` so its dimensions are known to `next/image`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Type
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+One family throughout, Lexend: the face of the Avasthanam wordmark.

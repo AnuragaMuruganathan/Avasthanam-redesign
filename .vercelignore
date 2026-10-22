@@ -1,0 +1,9 @@
+# Keep CLI uploads to what the build needs (Git deploys already only send committed files).
+node_modules
+.next
+.cache
+.taste-skill
+.env*
+*.tsbuildinfo
+next-env.d.ts
+audit
